@@ -25,7 +25,7 @@
 | 剪停顿、恒定帧率、按时间放音效 | [prepare.py 与 captions.py](scene-shorts/references/prepare.md) |
 | 绿幕或普通背景抠像 | [matte.py](scene-shorts/references/matte.md) |
 | 稳机位，保留自然动作 | [steady.py](scene-shorts/scripts/steady.py) |
-| 分开核算真人可见、近景、最长连续近景 | [framing.py](scene-shorts/references/framing.md) |
+| 分开核算真人可见、近景、最长连续近景 | [measure.py 与 framing.py](scene-shorts/references/framing.md) |
 | 场景、前后景遮挡、字幕与导出 | [合成格式和运行命令](scene-shorts/references/production.md) |
 | 检查解码、抽帧、音轨，制作封面 | [audit.py](scene-shorts/scripts/audit.py) · [封面与文案](scene-shorts/references/publishing.md) |
 
@@ -48,6 +48,6 @@ python -B scene-shorts/scripts/test_framing.py
 
 - 原片、第三方音乐、商用字体、模型权重和任何个人项目都不随仓库分发。普通背景抠像另需兼容的本地 RVM 模型和 ONNX Runtime，使用前请核对各自许可证。
 - 本地脚本不自动上传视频，也不自带语音识别、绘图或配乐服务。听录、审美选择和口型复核需要助手或剪辑者参与。外部服务是否可用取决于你的环境与授权。
-- 稳像针对平移抖动，手持大旋转、变焦和运动模糊需另行检查。构图数值来自标注。示例比例不构成所有短片的统一目标。
+- 稳像针对平移抖动，手持大旋转、变焦和运动模糊需另行检查。构图数值可由人工标注，也可使用单独提供的本地 YuNet 模型估算后复核。示例比例不构成所有短片的统一目标。
 
 提交改进请附合成测试或复现步骤。不要提交客户素材、凭据或真实聊天记录。代码和文档采用 [MIT 许可](LICENSE)。

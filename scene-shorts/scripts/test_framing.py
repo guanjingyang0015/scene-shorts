@@ -6,12 +6,30 @@ import cv2
 import numpy as np
 
 from framing import analyze
+from measure import excluded, size_of_face
 from steady import adjusted, intervals, load, shift, smooth
 
 
 class CompositionTests(unittest.TestCase):
     def setUp(self):
         self.example = load(Path(__file__).resolve().parents[1] / "examples/framing.json")
+
+    def test_masked_ranges(self):
+        self.assertEqual(excluded("0:3,7:9", 9), [(0,3), (7,9)])
+        for spec in ("1:0", "0:2,1:5", "0:13", "-1:2", "2:2"):
+            with self.assertRaises(ValueError):
+                excluded(spec, 10)
+
+    def test_local_measurements(self):
+        from unittest.mock import Mock
+        detector = Mock()
+        im = np.zeros((640, 360, 3), np.uint8)
+        detector.detect.return_value = (1, None)
+        self.assertEqual(size_of_face(im, detector), 0)
+        detector.detect.return_value = (1, np.asarray([
+            [30, 45, 72, 90], [12, 50, 144, 170], [500, 50, 220, 300],
+            [0, 0, float("nan"), 10]]))
+        self.assertEqual(size_of_face(im, detector), .4)
 
     def test_holds(self):
         info = analyze(self.example)

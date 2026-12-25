@@ -2,6 +2,19 @@
 
 先把口播中的展示动作标出来。讲颜色时让观众看清颜色，讲操作时给按钮留空间，提问时再看向观众。可以保留原声，让讲述者短暂离开画面。人物从近景切到侧边时，尽量借真实的转头、物件经过或切镜完成。不要给主体和背景分别叠加持续的往返漂移。
 
+## 从导出的影片估算近景
+
+如果手边有兼容 OpenCV 的本地 YuNet ONNX 模型，可用 [measure.py](../scripts/measure.py) 直接检查整数恒帧率竖屏成片。模型可参考 [OpenCV Zoo 的 YuNet 目录](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)。先检查授权。脚本不下载模型、不做身份比对、不保存脸部图片。
+
+~~~sh
+python scripts/measure.py work/film.mp4 work/yunet.onnx work/detected.json
+python scripts/framing.py work/detected.json --out work/summary.json
+~~~
+
+默认每帧检测，记录最宽的人脸检测框宽度除以画面宽度。可先用 `--step 5` 抽查，结果把抽样帧延续至下一次取样。正式比较使用相同的权重、步长、阈值和画幅。近景默认阈值 0.40，可指定 `--close-ratio 0.35`。通过 `--exclude 0:12,100:125` 将已回看确认没有真人出镜的区间记为零，帧号从 0 开始，右端不包含。换成片中实际的帧号。
+
+检测可能认到插画或海报，也会漏掉转头、遮挡和小脸。多人物时无法区分谁在说话。抽查检测结果，核对最长连续近景区间和临界帧，有误时把标注另存为新文件再跑 framing.py。没有模型时直接按下方手工标注。
+
 ## 依照背景估算相机的平移
 
 预剪完成后，用原始背景仍然存在的母片计算位移。先在剪辑表里标出硬切点。前景遮罩、视频和剪辑表必须来自同一条时间线。详见 [预剪](prepare.md)、[遮罩](matte.md) 和 [分镜格式](production.md)。
