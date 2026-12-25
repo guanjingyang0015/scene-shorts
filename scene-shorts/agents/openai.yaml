@@ -1,0 +1,4 @@
+interface:
+  display_name: "真人入镜 · 竖屏短片导演"
+  short_description: "把实录口播剪成有前后景、有动作回应的竖屏短片，保留真人原貌与原声"
+  default_prompt: "用 $scene-shorts 把这段口播做成真人自然融入场景的竖屏短片，按实录配字幕，核验后交付。"

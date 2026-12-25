@@ -1,0 +1,24 @@
+{
+  "video":"master.mp4", "masks":"masks",
+  "accent":"#FFE17D", "subtitle_y":1430,
+  "shots":[
+    {"mode":"scene","end":50,"bg":"studio.png",
+     "back":[{"file":"sheet.png","keys":[[0,456,494,378,-12,1],[26,780,481,408,8,1],[49,819,496,408,7,1]]}],
+     "actor":[[0,540,-42,1140],[18,514,-34,1114],[42,352,0,1080]],
+     "front":[{"file":"envelope.png","keys":[[0,295,1318,830,-8,1],[23,502,1149,830,5,1],[49,565,1166,830,3,1]]}]},
+    {"mode":"insert","end":75,"bg":"studio.png",
+     "front":[{"file":"sheet.png","keys":[[50,540,856,680,-9,1],[66,540,791,725,0,1]]},
+              {"file":"tick.png","in":59,"keys":[[59,740,970,580,8,0],[64,740,970,330,-6,1],[68,740,970,360,-6,1]]}]},
+    {"mode":"scene","end":100,"bg":"studio.png",
+     "back":[{"file":"sheet.png","keys":[[75,819,496,408,7,1]]},
+             {"file":"tick.png","keys":[[75,881,594,234,-6,1]]}],
+     "actor":[[75,352,0,1080],[99,400,-10,1100]],
+     "front":[{"file":"envelope.png","keys":[[75,565,1166,830,3,1],[99,549,1154,800,-2,1]]}]}
+  ],
+  "captions":[[0,48,"Which file?","file"],[50,75,"Approved!","Approved"],[75,100,"Send it.","it"]],
+  "covers":{
+    "9x16":{"frame":87,"lines":["WHICH FILE","IS FINAL?"]},
+    "3x4":{"frame":37,"crop":0.12,"lines":["THREE FILES","ONE FINAL"]},
+    "4x3":{"frame":94,"crop":0.12,"lines":["WHICH","FILE?"]}
+  }
+}
