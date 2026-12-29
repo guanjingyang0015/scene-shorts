@@ -1,12 +1,14 @@
-"""Three independent cover layouts from unobscured, caption-free frames."""
+"""Three independent covers from clean video frames or dedicated stills."""
 import sys
 import argparse
-from scene_lib import (Path,Image,ImageDraw,ImageOps,cv2,build,read_plan,check_text,font_at,
-                       fields,integer,need,np)
+from poster import poster, proof, read_stills
+from pathlib import Path
+from image_lib import need, fields, check_text, font_at
 
 SIZES={'9x16':(1080,1920),'3x4':(1080,1440),'4x3':(1440,1080)}
 
 def make(p,cap,ratio,cfg):
+    from scene_lib import Image, ImageDraw, ImageOps, cv2, np, build, integer
     fields(cfg,'frame lines crop box accent')
     f=cfg['frame']
     lines=cfg['lines']
@@ -61,26 +63,45 @@ def make(p,cap,ratio,cfg):
                stroke_width=4,stroke_fill='#0B1121')
     return im
 
-def run(file,out):
-    p=read_plan(file)
-    need(set(p['covers'])==set(SIZES),'请分别设计 9x16、3x4、4x3 三个封面')
-    cap=cv2.VideoCapture(str(p['src']))
+def run(file,out,*,stills=False,preview=False):
+    if stills:
+        p=read_stills(file)
+    else:
+        from scene_lib import read_plan, cv2
+        p=read_plan(file)
+    need(isinstance(p.get('covers'),dict) and set(p['covers'])==set(SIZES),'请分别设计 9x16、3x4、4x3 三个封面')
+    cap=None
+    covers={}
     try:
-        covers={k:make(p,cap,k,p['covers'][k]) for k in SIZES}
+        for k,size in SIZES.items():
+            cfg=p['covers'][k]
+            need(isinstance(cfg,dict),f'{k} 应为对象')
+            if 'image' in cfg:
+                covers[k]=poster(p,cfg,size)
+            else:
+                need(not stills, f'{k} 需要 image，--stills 不读取视频')
+                if cap is None:
+                    cap=cv2.VideoCapture(str(p['src']))
+                covers[k]=make(p,cap,k,cfg)
     finally:
-        cap.release()
+        if cap is not None:
+            cap.release()
     out=Path(out)
     out.mkdir(parents=True,exist_ok=False)
     for k,im in covers.items():
         im.save(out/(k+'.jpg'),quality=95,subsampling=0)
+    if preview:
+        proof(covers).save(out/'preview-160.png')
     print('9x16  3x4  4x3')
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('plan')
     cli.add_argument('out')
+    cli.add_argument('--stills',action='store_true',help='只用封面底图，无需母片')
+    cli.add_argument('--preview',action='store_true',help='同时输出 160 像素宽缩略图对照')
     a=cli.parse_args()
     try:
-        run(a.plan,a.out)
+        run(a.plan,a.out,stills=a.stills,preview=a.preview)
     except (ValueError,OSError,TypeError,KeyError) as exc:
         sys.exit(f'封面中止 {exc}')

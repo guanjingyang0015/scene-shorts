@@ -29,6 +29,21 @@
 | 场景、前后景遮挡、字幕与导出 | [合成格式和运行命令](scene-shorts/references/production.md) |
 | 检查解码、抽帧、音轨，制作封面 | [audit.py](scene-shorts/scripts/audit.py) · [封面与文案](scene-shorts/references/publishing.md) |
 
+## 只改封面和标题
+
+给一段已有内容，再说清受众和看完能做的事。可以直接这样问。
+
+> $scene-shorts 发给刚开始接设计单的人。视频里演示了怎样从三份同名稿中找到客户确认的那张。只给封面字和发布标题。一组从容易发错写，一组从少翻聊天记录写，像同事提醒我一句。选一组，说说封面该放大哪个细节。
+
+有底图时，按[独立封面示例](scene-shorts/references/publishing.md#已有底图只改封面)准备 JSON。从仓库根目录执行下面的命令，输出到新目录，保留原片。只有文字需求时不用运行。
+
+~~~sh
+python -m pip install "Pillow>=10.2,<13"
+python -B scene-shorts/scripts/covers.py work/covers.json work/proof-a --stills --preview
+~~~
+
+只做独立底图排版需要 Pillow 和可用字体。底图两侧都有关键物件时，用 `"fit": "contain"` 保留整张图。输出三张不同比例的 JPG 和一张 `preview-160.png`。缩略图用来检查是否看得清，标题是否兑现仍需对照内容。原先的选帧计划也能加 `--preview`。
+
 ## 本机试跑
 
 推荐 Python 3.11–3.12，使用独立虚拟环境。以下命令在仓库根目录执行。Windows 可以把激活命令换成 `.venv\Scripts\Activate.ps1`。
@@ -40,6 +55,7 @@ python -m pip install -r scene-shorts/scripts/requirements.txt
 python -B scene-shorts/scripts/demo.py ../scene-check-01
 python -B scene-shorts/scripts/framing.py scene-shorts/examples/framing.json
 python -B scene-shorts/scripts/test_framing.py
+python -B scene-shorts/scripts/test_covers.py
 ~~~
 
 自测目标必须是新目录。查看 `../scene-check-01/render/film.mp4`、`render/contact.jpg` 和 `covers/`。这个 4 秒无声样片使用几何标记验证绿幕、图层、字幕和编码。装好中文字体后，可以给 demo.py 加 `--zh` 并换一个新目录。

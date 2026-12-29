@@ -15,5 +15,6 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r scene-shorts/scripts/requirements.txt
       - run: python -B scene-shorts/scripts/test_framing.py
+      - run: python -B scene-shorts/scripts/test_covers.py
       - run: python -B scene-shorts/scripts/framing.py scene-shorts/examples/framing.json
       - run: python -B scene-shorts/scripts/demo.py "$RUNNER_TEMP/scene-check"

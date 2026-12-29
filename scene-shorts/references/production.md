@@ -51,7 +51,7 @@ python -B scripts/matte.py "work/master.mp4" "work/masks" --green --check "work/
 ~~~sh
 python -B scripts/compose.py "work/plan.json" "work/render-01"
 python -B scripts/audit.py "work/plan.json" "work/render-01"
-python -B scripts/covers.py "work/plan.json" "work/covers-01"
+python -B scripts/covers.py "work/plan.json" "work/covers-01" --preview
 ~~~
 
 ## 分镜字段
@@ -82,7 +82,7 @@ python -B scripts/covers.py "work/plan.json" "work/covers-01"
 | actor | 仅 scene 必填。每个关键帧为 `[全局帧,原画框中心X,原画框顶Y,原画框宽]`。以整个 9∶16 原画幅定位，非人脸框。原位为 `[[0,540,0,1080]]`，按实际镜头起帧改第一项。`shadow` 为 0 至 1 的投影强度。`fade` 是左、上、右、下四边的柔化宽度，各 0–300。先解决裁边和遮挡，再小幅柔化肩边。 |
 | back / front | 数组，依次绘制。人物在两组中间。每层 `file` 与 `text` 选一个，`keys` 必填，`in` 含首、`out` 不含尾，默认整镜有效。文字支持 `color`、`stroke`，颜色为十六进制。 |
 | keys | `[全局帧,中心X,中心Y,显示宽度,逆时针角度,不透明度]`。宽度大于 0，不透明度 0–1。关键帧严格递增且位于有效区间内。首尾以外保持，区间内缓入缓出。`file` 可为透明 PNG 或 `fx/{frame}.png`，替换为成片全局帧号六位补零。背景也支持帧序列。 |
-| covers | 需要封面时提供 `9x16`、`3x4`、`4x3` 三组对象。每组指定 `frame`、`lines` 字符串数组（1–3 行）。`crop` 为垂直裁切重心 0 顶到 1 底，`box` 是标题框左、上、宽、高各占画布比例。可单独调整 `accent`。从无字幕合成帧重新排版，场景内文案仍在。选清爽的帧或另做专属构图。 |
+| covers | 需要封面时提供 `9x16`、`3x4`、`4x3` 三组对象。每组指定 `frame`（无字幕合成帧）或 `image`（作业内独立底图），另给 `lines` 字符串数组（1–3 行）。`crop` 为垂直裁切重心 0 顶到 1 底，`box` 是标题框左、上、宽、高各占画布比例。可单独调整 `accent`。选帧时场景内文字仍在。独立底图、可选短说明和单独出封面的用法见[封面排版](publishing.md#已有底图只改封面)。 |
 
 位置与宽度统一按 1080×1920 设计，缩放到母片实际尺寸。人像与遮罩始终同步变换。图层最多显示 4320 设计像素宽。一个 25 fps 的 4 秒镜头为 `[0,100)`，最后一个可见关键帧为 99。
 

@@ -76,7 +76,7 @@ def demo(folder,zh=False):
                     str(folder/'masks'),'--green'],check=True)
     run(plan,folder/'render',True)
     report(plan,folder/'render',True)
-    make_covers(plan,folder/'covers')
+    make_covers(plan,folder/'covers',preview=True)
     print('PASS | silent calibration, 100 frames |',folder)
 
 if __name__=='__main__':
