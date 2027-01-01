@@ -1,4 +1,4 @@
 interface:
   display_name: "真人入镜 · 竖屏短片导演"
   short_description: "剪真人口播，保留原貌与原声。也可单独设计三比例封面和口语化标题"
-  default_prompt: "用 $scene-shorts 把这段口播做成真人自然融入场景的竖屏短片，按实录配字幕，核验后交付。"
+  default_prompt: "用 $scene-shorts 把这段口播做成光线、边缘与场景协调的真人竖屏短片，按实录配字幕，核验后交付。"

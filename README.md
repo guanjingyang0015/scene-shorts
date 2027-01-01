@@ -14,6 +14,12 @@
 
 也可以克隆仓库，把里面带 SKILL.md 的 `scene-shorts` 子目录复制到 `~/.codex/skills/`。若已有同名版本，先保留本地修改。重启 Codex 后输入 `$scene-shorts`。
 
+## 真人边缘与画面质感
+
+先把讲述者放进实际布景里，检查发丝、眼镜、肩线和衣服纹理。人物缩放使用预乘透明度，能减少原背景混色。可按镜头做局部净色、调色和共同颗粒，印刷风格可选沿人物外缘描线。画框渐隐损伤实心人物时，核验脚本会给出待查帧。
+
+[怎么看出问题](scene-shorts/references/matte.md#人物融合与外描边) · [自然合成和外描边示例](scene-shorts/references/production.md#人物合成参数)
+
 ## 第一条视频
 
 > $scene-shorts 请听完我附上的真人口播，按实录配字幕。剪成一条适合手机看的视频。讲到给窗帘换颜色时，固定客厅照片，只让窗帘换色。人物让开窗户。先做 8 秒试剪，保留原声，不发布。
@@ -56,6 +62,7 @@ python -B scene-shorts/scripts/demo.py ../scene-check-01
 python -B scene-shorts/scripts/framing.py scene-shorts/examples/framing.json
 python -B scene-shorts/scripts/test_framing.py
 python -B scene-shorts/scripts/test_covers.py
+python -B scene-shorts/scripts/test_portrait.py
 ~~~
 
 自测目标必须是新目录。查看 `../scene-check-01/render/film.mp4`、`render/contact.jpg` 和 `covers/`。这个 4 秒无声样片使用几何标记验证绿幕、图层、字幕和编码。装好中文字体后，可以给 demo.py 加 `--zh` 并换一个新目录。

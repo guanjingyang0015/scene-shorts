@@ -6,6 +6,7 @@
   "shots": [
     {
       "mode": "scene",
+      "finish": {"clean": 0.45, "gain": [1.01, 1, 0.99], "grain": 0.7},
       "end": 46,
       "bg": "studio.png",
       "actor": [
@@ -632,6 +633,7 @@
     },
     {
       "mode": "scene",
+      "finish": {"clean": 0.45, "gain": [1.01, 1, 0.99], "grain": 0.7},
       "end": 100,
       "bg": "studio.png",
       "actor": [

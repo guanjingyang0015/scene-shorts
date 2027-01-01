@@ -9,6 +9,7 @@ import numpy as np
 import cv2
 from PIL import Image, ImageColor, ImageOps, ImageFont, ImageFilter, ImageDraw
 
+from portrait import exterior, resample, texture, validate_finish
 from image_lib import check_text, fields, font_at, font_file, need, path, picture, supports
 
 def encoder():
@@ -69,19 +70,20 @@ def read_plan(file):
     need(180 <= p.get('subtitle_y',1410) <= 1530, '请将字幕放在安全区')
     start = 0
     for s in p['shots']:
-        fields(s, 'mode end bg back actor shadow fade front')
+        fields(s, 'mode end bg back actor shadow fade front finish')
         end = s['end']
         mode = s['mode']
         need(integer(end) and start < end <= n and mode in ('scene','source','insert'), f"镜头起止或模式错误 {start} {end}")
         if mode == 'scene':
             verify_keys(s['actor'],4,start,end)
+            validate_finish(s.get('finish', {}))
             fade = s.get('fade',[0,0,0,0])
             need(len(fade)==4 and numbers(fade) and min(fade)>=0 and max(fade)<=300,'fade 超界')
             need(0<=s.get('shadow',0.24)<=1,'shadow 超界')
             for f in range(start,end):
                 path(root, f"{p['masks']}/{f:06d}.png")
         else:
-            need(not any(k in s for k in ('actor','fade','shadow')), '只有 scene 使用 actor、fade、shadow')
+            need(not any(k in s for k in ('actor','fade','shadow','finish')), '只有 scene 使用 actor、fade、shadow、finish')
         if mode == 'source':
             need(not s.get('back') and 'bg' not in s, '原实拍背景不能放后景图层')
         else:
@@ -139,7 +141,7 @@ def lettering(face,text,color,stroke):
     ImageDraw.Draw(im).text((2-a,2-b),text,font=font,fill=color,stroke_width=sw,stroke_fill=stroke)
     return im
 
-def paint(im, obj, f, p, visibility=None):
+def paint(im, obj, f, p, visibility=None, losses=None):
     if f < obj.get('in',0) or f>=obj.get('out',p['n']):
         return
     x,y,w,ang,opacity=interp(obj['keys'],f)
@@ -154,13 +156,19 @@ def paint(im, obj, f, p, visibility=None):
     if opacity<1:
         alpha=alpha.point(lambda a: round(a*opacity))
     im.paste(layer,pos,alpha)
-    if visibility is not None:
-        visibility.paste(0, pos + (pos[0]+alpha.width,pos[1]+alpha.height), alpha)
+    for mask in (visibility, losses):
+        if mask is not None:
+            mask.paste(0, pos + (pos[0]+alpha.width,pos[1]+alpha.height), alpha)
 
-def actor(im, rgb, mat, pos, r, fade, shadow):
-    x,y,w=pos
-    subject=resize(rgb,w*r)
-    a=np.asarray(mat.resize(subject.size,Image.Resampling.BILINEAR)).astype('float32')
+def actor(im, rgb, mat, pos, r, fade, shadow, finish=None, losses=None):
+    finish = {} if finish is None else finish
+    x, y, w = pos
+    width = max(1, round(w*r))
+    size = width, max(1, round(rgb.height*width/rgb.width))
+    subject, coverage = resample(rgb, mat, size, finish)
+    outline = finish.get('outline')
+    ink = exterior(coverage, outline['width']*r) if outline else None
+    a = coverage.astype('float32')
     for k,extent in enumerate(fade):
         if extent:
             d=np.arange(subject.size[k%2],dtype='float32')
@@ -168,16 +176,25 @@ def actor(im, rgb, mat, pos, r, fade, shadow):
                 d=d[::-1]
             v=np.clip(d/max(1,extent*r),0,1)
             v*=v*(3-2*v)
-            a*= v[None,:] if k%2==0 else v[:,None]
+            attenuation = v[None,:] if k%2==0 else v[:,None]
+            a *= attenuation
+            if ink is not None:
+                ink = np.uint8(ink * attenuation)
     alpha=Image.fromarray(np.uint8(np.clip(a,0,255)))
     left,top=round(x*r-subject.width/2),round(y*r)
     vis=Image.new('L',im.size,0)
     vis.paste(alpha,(left,top))
+    if losses is not None and any(fade):
+        lost = (coverage >= 245) & (a < coverage * .8)
+        if lost.any():
+            losses.paste(Image.fromarray(np.uint8(lost)*255), (left,top))
     if shadow:
         thumb=vis.resize((im.width//4,im.height//4)).filter(ImageFilter.GaussianBlur(6*r))
         soft=thumb.point(lambda a:round(a*shadow)).resize(im.size)
         d,e=round(12*r),round(16*r)
         im.paste((11,17,34),(d,e,d+im.width,e+im.height),soft)
+    if ink is not None:
+        im.paste(outline['color'], (left,top,left+width,top+size[1]), Image.fromarray(ink))
     im.paste(subject,(left,top),alpha)
     return vis
 
@@ -185,6 +202,7 @@ def build(p,s,f,rgb):
     mode=s['mode']
     size=rgb.size
     vis=None
+    losses=None
     if mode=='source':
         im=rgb.copy()
     else:
@@ -196,9 +214,16 @@ def build(p,s,f,rgb):
             with Image.open(path(p['root'],f"{p['masks']}/{f:06d}.png")) as m:
                 need(m.mode=='L' and m.size==size, f"第 {f} 帧遮罩须与视频等尺寸、8 位灰度")
                 need(m.getextrema()[0]<240, f"第 {f} 帧遮罩全白或近乎全白")
-                vis=actor(im,rgb,m,interp(s['actor'],f),p['unit'],s.get('fade',[]),s.get('shadow',0.24))
+                if any(s.get('fade', [])):
+                    losses = Image.new('L', size)
+                finish = s.get('finish', {})
+                vis=actor(im,rgb,m,interp(s['actor'],f),p['unit'],s.get('fade',[]),
+                          s.get('shadow',0 if 'finish' in s else .24),finish,losses)
+                im=texture(im,finish.get('grain',0),f)
     for obj in s.get('front',[]):
-        paint(im,obj,f,p,vis)
+        paint(im,obj,f,p,vis,losses)
+    if losses is not None and np.asarray(losses).sum(dtype=np.float64) > im.width*im.height*.002*255:
+        p.setdefault('fade_loss_frames',[]).append(f)
     if vis is not None:
         area=cv2.countNonZero(np.uint8(np.asarray(vis)>96))/float(im.width*im.height)
         need(area>=0.01,f"第 {f} 帧人物有效面积低于 1%，请检查遮罩、位置或改为 insert")

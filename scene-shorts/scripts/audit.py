@@ -92,6 +92,10 @@ def report(file,dest,silent):
         issues.append("检查纯色和近静止区段，排除意外黑场、卡帧")
     if info['small_mask_frames']:
         issues.append('有小面积真人，检查是否还能辨认')
+    losses=info.get('fade_loss_frames',[])
+    metrics['fade_loss_frames']=losses
+    if losses:
+        issues.append(f'画框渐隐削弱实心人物，首个待查帧 {losses[0]}。查看发际、肩线和下摆，尝试移位或用实物遮挡')
     if info['cut_edges']:
         issues.append('人物下缘可能悬空，查 timeline.json 的 cut_edges，放大人物或用有动机的前景遮挡')
     metrics['presenter_plan'] = {

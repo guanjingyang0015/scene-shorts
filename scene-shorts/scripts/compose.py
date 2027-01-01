@@ -91,7 +91,7 @@ def run(file,out,silent=False):
     info=dict(frames=p['n'],fps=fps,seconds=p['n']/fps,portrait_planned=n,portrait_seconds=n/fps,
               portrait_ratio=round(n/p['n'],4),small_mask_frames=small,
               insert_ranges=[[s['start'],s['end']] for s in p['shots'] if s['mode']=='insert'],
-              cut_edges=p.get('cut_edges',[]),silent_demo=silent,review="计划时长仅按镜头和遮罩计算，请复核表情、完整轮廓、实际可见性和原声。")
+              cut_edges=p.get('cut_edges',[]),fade_loss_frames=p.get('fade_loss_frames',[]),silent_demo=silent,review="计划时长仅按镜头和遮罩计算，请复核表情、完整轮廓、实际可见性和原声。")
     (out/'timeline.json').write_text(json.dumps(info,ensure_ascii=False,indent=2),encoding='utf8')
     subs='\n\n'.join(f"{i}\n{stamp(c[0],fps)} --> {stamp(c[1],fps)}\n{c[2]}" for i,c in enumerate(p['captions'],1))
     (out/'captions.srt').write_text(subs+'\n',encoding='utf-8-sig')
